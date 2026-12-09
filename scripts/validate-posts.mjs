@@ -216,8 +216,8 @@ function checkPost(filepath, content) {
   for (const [, target] of split.body.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) {
     if (!/^https?:\/\//.test(target)) {
       problems.push(
-        `Image "${target}" is not an absolute URL. Upload it through ` +
-          `POST /uploads and paste the URL it returns.`,
+        `Image "${target}" is not an absolute URL. Upload it with ` +
+          `node scripts/upload-images.mjs <post>, which rewrites the link.`,
       );
     }
   }

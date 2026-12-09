@@ -10,8 +10,8 @@ Canonical instructions for AI coding agents working in this repository.
 ## What this is
 
 `blog-dileepa-dev` is a **content-source repository**: 18 Markdown posts, a front-matter
-contract, and two dependency-free scripts — one that validates the posts, one that indexes them
-into the API. It is not an application. There is no build, no dependency tree, and nothing
+contract, and three dependency-free scripts — one that validates the posts, one that indexes them
+into the API, and one that uploads a draft's images. It is not an application. There is no build, no dependency tree, and nothing
 deployed from here.
 
 The posts are rendered by [`dileepa-dev`](https://github.com/dileepadev/dileepa-dev), which reads
@@ -36,19 +36,20 @@ cross-repository roadmap lives in `dileepadev/TODO.md`.
 | `schema/frontmatter.md` | The front-matter contract |
 | `scripts/validate-posts.mjs` | Checks every post against that contract. Dependency-free |
 | `scripts/sync-blogs.mjs` | Metadata sync to `POST /blogs/sync`. Dependency-free and idempotent |
+| `scripts/upload-images.mjs` | Uploads a draft's local images through `POST /uploads` and rewrites the links. Dependency-free and idempotent |
 | `.github/workflows/validate.yml` | Runs the validator on every pull request |
 | `.github/workflows/sync.yml` | Runs the sync on content changes to `main` |
 
 There is no `public/`, no `src/`, and no build output. **Every tracked file is words, the contract
-they follow, or the two scripts that read them.** If something else appears here, ask what reads
+they follow, or the three scripts that read them.** If something else appears here, ask what reads
 it.
 
 The year and month directories are grouping only; they are stripped when the id becomes a slug.
 
 > [!NOTE]
 > **Do not reintroduce a build system.** No `package.json`, no bundler, no framework. If
-> something here needs a dependency, question the something. Both scripts import only `node:`
-> built-ins and should stay that way.
+> something here needs a dependency, question the something. All three scripts import only
+> `node:` built-ins and should stay that way.
 
 ## Front matter
 
@@ -77,10 +78,11 @@ shape is unchanged — and it is deliberately never written.
 
 ## Toolchain
 
-None. Node 20+ for the two scripts, both of which import only `node:` built-ins:
+None. Node 20+ for the three scripts, all of which import only `node:` built-ins:
 
 ```bash
 node scripts/validate-posts.mjs
+node scripts/upload-images.mjs posts/2026/12/2026-12-08-slug.md --dry-run
 API_BASE_URL=http://localhost:8000 node scripts/sync-blogs.mjs --dry-run
 ```
 
@@ -92,6 +94,11 @@ There is nothing to install.
   month directories are grouping only.
 - Front matter per the table above; `publishedDate` as an ISO date string.
 - **No banner.** Embed an image with ordinary Markdown, pointing at a Cloudinary URL.
+- **Images while drafting:** put them in `tmp/<slug>/` (ignored by Git) and link them with relative
+  paths, so the editor preview shows them. `node scripts/upload-images.mjs <post>` uploads them
+  and swaps in the URLs. Until then the validator fails the post, which is the point: a post with
+  local images cannot be merged. Sign in once with `node scripts/upload-images.mjs login`, in a
+  terminal — only the person can type the password; an agent runs the upload afterwards.
 - Plain Markdown, not MDX. If a post needs a component, the renderer is missing a feature — add
   it to `dileepa-dev` rather than writing JSX into prose.
 - Voice follows the brand guide §4 — plain, specific, unhurried. Explain rather than announce.
@@ -105,6 +112,9 @@ There is nothing to install.
 There is barely any code here, and it should stay that way. What exists:
 
 - `scripts/sync-blogs.mjs` — keep it dependency-free and idempotent.
+- `scripts/upload-images.mjs` — the same. Idempotence comes from the public id,
+  `api-dileepa-dev/blogs/<slug>/<file name>`: the API overwrites a caller-supplied id, so a re-run
+  replaces images rather than duplicating them. Changing that scheme orphans every uploaded image.
 - `scripts/validate-posts.mjs` — the same, and it must report every fault in one run rather than
   stopping at the first, or fixing a batch of posts becomes a sequence of CI round trips.
 
@@ -146,7 +156,18 @@ rather than growing two half-parsers apart.
 - `BLOG_SYNC_API_KEY` must match the API's value. It is a write credential — never echo it in a
   workflow log, never commit it.
 - This repository holds **no Cloudinary credentials**. Image uploads go through the API's
-  `POST /uploads`.
+  `POST /uploads`, via `scripts/upload-images.mjs`, using a saved sign-in: a refresh token in
+  `~/.config/dileepa-dev/upload.json` (mode 600), outside the repository.
+  - **The person runs `login` in their own terminal.** The password is typed there and stored
+    nowhere — not in an environment variable, not in a file. Do not add a way to store it.
+  - **Agents never read, print or copy `upload.json`.** Run the upload; let the script use it.
+    If it reports "Not signed in" or "expired", ask the person to run `login`.
+  - `BLOG_SYNC_API_KEY` also works, but it never expires: keep it in GitHub secrets, not on a
+    workstation.
+  - The script uploads only files whose real path is under `tmp/`, so a post sent in a pull
+    request can't make it upload anything else on the machine. It sends credentials only over
+    HTTPS (plain HTTP only to localhost), and a saved sign-in only to the API that issued it.
+    Keep those checks.
 
 ## Gotchas
 
@@ -163,7 +184,8 @@ rather than growing two half-parsers apart.
   looked like a date correction and cost a permanent redirect rule. **Renaming a published file
   is never a local change.**
 - **The repository holds no image a post depends on.** Every image in every post is an absolute
-  Cloudinary URL. Keep it that way: upload through `POST /uploads` and paste the URL back. The
+  Cloudinary URL. Keep it that way: `scripts/upload-images.mjs` uploads through `POST /uploads`
+  and writes the URL back. The
   three screenshots that used to live in `public/` are the reason this rule is stated twice —
   they were root-relative, the Astro app served them, and deleting that app broke them until they
   were moved. `public/` is now gone entirely, and the validator rejects a root-relative path.

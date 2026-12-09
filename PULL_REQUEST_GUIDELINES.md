@@ -37,8 +37,8 @@ pull request into `main`. There is no release to cut and no version to bump.
 - **Check the file name.** `posts/<year>/<month>/YYYY-MM-DD-slug.md`, with the date in the name
   matching `publishedDate`. **The file name is the URL.**
 - **Never rename a published post.** A rename breaks a live link and nothing here will notice.
-- **Images are absolute URLs.** Upload through `POST /uploads` and paste the URL it returns; this
-  repository holds no images.
+- **Images are absolute URLs.** `node scripts/upload-images.mjs <post>` uploads a draft's local
+  images and rewrites the links; this repository holds no images.
 
 ## What happens after the merge
 

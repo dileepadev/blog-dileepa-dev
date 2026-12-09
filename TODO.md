@@ -22,5 +22,5 @@ Repeated here because each has already cost something once.
 
 - **Never rename a published post's file.** The name is the slug and the slug is a live URL.
 - **Every image is an absolute URL.** This repository holds none, and serves nothing.
-- **No build system.** No `package.json`, no bundler, no framework. Both scripts import only
+- **No build system.** No `package.json`, no bundler, no framework. All three scripts import only
   `node:` built-ins; keep it that way.
