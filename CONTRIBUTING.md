@@ -3,7 +3,7 @@
 Thank you for your interest in contributing to [blog-dileepa-dev](https://github.com/dileepadev/blog-dileepa-dev)!
 
 This repository is **content, not an application** — the blog posts behind
-[dileepa.dev/blog](https://dileepa.dev/blog), plus the contract they follow and the two scripts
+[dileepa.dev/blog](https://dileepa.dev/blog), plus the contract they follow and the three scripts
 that read them. There is no build and nothing to install. Corrections to published posts,
 documentation improvements, and fixes to the scripts are all welcome.
 

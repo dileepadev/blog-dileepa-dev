@@ -65,8 +65,17 @@ knowing before you write one:
 
 ## Images
 
-Images live on Cloudinary, not in this repository. Upload one through `POST /uploads` — the
-admin's media screen, or the endpoint directly — and paste the URL it returns:
+Images live on Cloudinary, not in this repository. While drafting, put them in `tmp/<slug>/`
+(ignored by Git) and link them with relative paths so the preview shows them. Then upload them:
+
+```bash
+node scripts/upload-images.mjs login                      # once; lasts 30 days from the last use
+node scripts/upload-images.mjs posts/2026/12/<slug>.md    # uploads, then rewrites the links
+```
+
+Each image becomes `api-dileepa-dev/blogs/<slug>/<file name>` on Cloudinary, so running it again
+replaces the images instead of duplicating them. One image at a time also works through the
+admin's media screen. Either way, the post ends up with an absolute URL:
 
 ```md
 ![The Foundry project overview](https://res.cloudinary.com/dileepadev/image/upload/blog/foundry-overview.png)

@@ -7,3 +7,6 @@
 
 # jetbrains setting folder
 .idea/
+
+# draft images, before scripts/upload-images.mjs uploads them (see AGENTS.md)
+/tmp/
