@@ -10,14 +10,33 @@ Changes are organized into the following categories:
 - **Removed:** Features or components that have been removed from the project.
 
 > [!IMPORTANT]
-> **This changelog is frozen at `2.0.0`.** It records the life of the Astro application that used
-> to live here. After `2.0.0` this repository holds content only, and a blog post is not a
-> release — publishing is a commit to `main`. See [VERSIONING.md](VERSIONING.md).
+> **Posts are not listed here.** Up to `2.0.0` this changelog records the Astro application that used
+> to live here. After it, it records the scripts and workflows that publish the posts. A blog post is
+> not a release — publishing is a commit to `main`. See [VERSIONING.md](VERSIONING.md).
+
+## [v2.1.0] - 2026-12-31
+
+> [!NOTE]
+> A post now goes live when it reaches `main`. Needs `dileepa-dev` v2.1.1 and the
+> `VERCEL_DEPLOY_HOOK_URL` secret. See
+> [issue #14](https://github.com/dileepadev/blog-dileepa-dev/issues/14).
+
+### Added - v2.1.0
+
+- The sync workflow rebuilds `dileepa.dev` after a successful sync, through a Vercel deploy hook.
+  Without the secret it warns and leaves the sync in place.
+- The workflow validates every post before the sync, which covers direct commits to `main`.
+- `scripts/upload-images.mjs`, which uploads a draft's local images and rewrites the links. It has
+  been on `main` since December.
+
+### Changed - v2.1.0
+
+- Changes to the scripts and workflows are versioned again. Posts are not.
 
 ## [v2.0.0] - 2026-09-01
 
 > [!NOTE]
-> The release in which this repository stopped being an application and became the content source for `dileepa.dev/blog`.**This is the final entry.** After it, publishing a post is a pull request into `main` — see [VERSIONING.md](VERSIONING.md).
+> The release in which this repository stopped being an application and became the content source for `dileepa.dev/blog`.After it, publishing a post is a pull request into `main` — see [VERSIONING.md](VERSIONING.md).
 
 ### Added - v2.0.0
 
@@ -125,6 +144,7 @@ Changes are organized into the following categories:
 <!-- v1.0.0 -->
 <!-- v0.0.1 -->
 
+[v2.1.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v2.1.0
 [v2.0.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v2.0.0
 [v1.1.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v1.1.0
 [v1.0.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v1.0.0

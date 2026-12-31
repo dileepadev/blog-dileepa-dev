@@ -1,7 +1,8 @@
 # Pull Request Guidelines
 
 Every change to this repository — a new post, a correction, a documentation edit — arrives as a
-pull request into `main`. There is no release to cut and no version to bump.
+pull request into `main`. Content has no release to cut and no version to bump; a change to the
+scripts or workflows does, see [VERSIONING.md](VERSIONING.md).
 
 ## PR Title Format
 
@@ -43,5 +44,4 @@ pull request into `main`. There is no release to cut and no version to bump.
 ## What happens after the merge
 
 1. The sync workflow indexes the post's metadata into the API.
-2. `dileepa-dev` reads the post body from a **pinned ref**, so the post is live once that ref is
-   bumped and the site rebuilt. See [VERSIONING.md](VERSIONING.md).
+2. The same workflow then rebuilds `dileepa.dev`. The post is live when that build finishes.
