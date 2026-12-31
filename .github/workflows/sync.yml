@@ -1,8 +1,9 @@
-# Indexes blog content into the API.
+# Publishes blog content: indexes it into the API, then rebuilds dileepa.dev.
 #
-# This repository is content only — a directory of Markdown and the script that
-# indexes it. There is no build and no deploy: post bodies are read straight
-# from Git by dileepa-dev at build time, and the API holds metadata alone.
+# This repository is content only, so nothing is built or deployed from here.
+# Post bodies are read straight from Git by dileepa-dev at build time, and the
+# API holds metadata alone. A synced post therefore needs a site build: without
+# one it is listed on /blog and its own page returns 404.
 # See dileepadev/docs/architecture/content-pipeline.md.
 name: Sync blog posts to API
 
@@ -23,6 +24,9 @@ concurrency:
   group: "blog-sync"
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   sync:
     name: Sync
@@ -36,6 +40,11 @@ jobs:
         with:
           node-version: "24"
 
+      # A direct commit to main has had no pull request check, so a malformed
+      # post is stopped here, before it reaches the API or the site.
+      - name: Validate front matter
+        run: node scripts/validate-posts.mjs
+
       # No dependency install: sync-blogs.mjs imports only node: built-ins.
       #
       # SITE_URL is gone. The API stores a relative `path` and composes the
@@ -46,3 +55,18 @@ jobs:
           API_BASE_URL: ${{ secrets.API_BASE_URL }}
           BLOG_SYNC_API_KEY: ${{ secrets.BLOG_SYNC_API_KEY }}
         run: node scripts/sync-blogs.mjs
+
+      # After the sync, never before it: the build reads the post list from the
+      # API. The build then reads the latest commit on main. The URL is a
+      # credential, so it stays a secret and is never printed.
+      - name: Rebuild dileepa.dev
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK_URL is not set. The posts are synced, but dileepa.dev was not rebuilt, so a new post returns 404 until the site is redeployed."
+            exit 0
+          fi
+          curl --silent --show-error --fail --retry 3 --max-time 30 \
+            --output /dev/null --request POST "$VERCEL_DEPLOY_HOOK_URL"
+          echo "Started a dileepa.dev build."

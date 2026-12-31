@@ -20,7 +20,7 @@ files straight from Git at build time and renders them.
 | `scripts/validate-posts.mjs` | Checks every post against that contract. No dependencies |
 | `scripts/sync-blogs.mjs` | Pushes post metadata to the API. No dependencies |
 | `.github/workflows/validate.yml` | Validates content on every pull request |
-| `.github/workflows/sync.yml` | Runs the sync when content changes on `main` |
+| `.github/workflows/sync.yml` | Validates, syncs and rebuilds the site when content changes on `main` |
 
 The year and month directories are **grouping only**. They were never part of the URL and are
 stripped when the file id becomes a slug.
@@ -46,12 +46,8 @@ Write the post here, in plain Markdown.
 ```
 
 Open a pull request into `main`. Validation runs on it; once it merges, the sync workflow
-indexes the metadata. That is the whole publishing process — there is no release to cut and no
-version to bump.
-
-One step happens outside this repository: `dileepa-dev` reads post bodies from a **pinned ref**,
-so a post is live only once that ref is bumped and the site rebuilt. See
-[VERSIONING.md](VERSIONING.md).
+indexes the metadata and rebuilds `dileepa.dev`. That is the whole publishing process: the post is
+live when the build finishes, usually within a few minutes. A direct commit to `main` does the same.
 
 The full contract is in [`schema/frontmatter.md`](schema/frontmatter.md). Three things worth
 knowing before you write one:
@@ -97,9 +93,10 @@ served over HTTP, so a root-relative path like `/images/foo.png` resolves to not
             ▼
    sync workflow ──▶ POST /blogs/sync ──▶ api-dileepa-dev   (metadata index)
             │
+            │  Vercel deploy hook
             ▼
    dileepa-dev build
-     • post bodies ◀── GitHub API, pinned to a ref
+     • post bodies ◀── GitHub API, latest commit on main
      • post list   ◀── api-dileepa-dev
      → /blog and /blog/{slug} as static pages
 ```
@@ -110,8 +107,8 @@ images, **MongoDB** holds the index.
 **The API stores metadata only.** The words stay in Git and are read from there. If post bodies
 ever start appearing in the database, the source of truth has quietly moved.
 
-**Publishing a post requires a rebuild of the main site.** That is a webhook, and for a blog that
-publishes a few times a month it is the right cost.
+**Publishing a post requires a rebuild of the main site.** The sync workflow starts it through a
+Vercel deploy hook. For a blog that publishes a few times a month, that is the right cost.
 
 Full detail:
 [`dileepadev/docs/architecture/content-pipeline.md`](https://github.com/dileepadev/dileepadev/blob/main/docs/architecture/content-pipeline.md).
@@ -144,10 +141,13 @@ API_BASE_URL=http://localhost:8000 node scripts/sync-blogs.mjs --dry-run
 Drop `--dry-run` to actually write. The API upserts by slug, so new posts are created and
 existing ones updated — running it twice is harmless.
 
-> **Setup:** two GitHub repository secrets:
+> **Setup:** three GitHub repository secrets:
 >
 > - `API_BASE_URL` — Base URL of the API (e.g. `https://api.dileepa.dev`)
 > - `BLOG_SYNC_API_KEY` — must match the `BLOG_SYNC_API_KEY` in the API's environment
+> - `VERCEL_DEPLOY_HOOK_URL` — a deploy hook for the `main` branch of the `dileepa-dev` project,
+>   from Settings → Git → Deploy Hooks in Vercel. Without it the sync still runs, and the workflow
+>   warns that the site was not rebuilt
 
 ## Contributing
 

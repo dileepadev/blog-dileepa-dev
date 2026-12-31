@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > This repository is **content only** — a directory of Markdown, the contract it follows, and two
 > dependency-free scripts. It is not an application, and publishing a post is a commit or pull
-> request into `main` rather than a release. See [VERSIONING.md](VERSIONING.md).
+> request into `main` rather than a release. Changes to the scripts and workflows are versioned. See [VERSIONING.md](VERSIONING.md).
 
 The v2.0.0 migration that made it so is **complete**; its full scope is in issue
 [#3](https://github.com/dileepadev/blog-dileepa-dev/issues/3), and what was done is recorded in
