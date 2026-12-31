@@ -14,6 +14,10 @@ Changes are organized into the following categories:
 > to live here. After it, it records the scripts and workflows that publish the posts. A blog post is
 > not a release — publishing is a commit to `main`. See [VERSIONING.md](VERSIONING.md).
 
+## [Unreleased]
+
+- Changes for the next release are available in development branches.
+
 ## [v2.1.0] - 2026-12-31
 
 > [!NOTE]
@@ -139,12 +143,15 @@ Changes are organized into the following categories:
 - This release represents the baseline functionality for the blog and is intended as a stable foundation for future features and improvements.
 
 <!-- e.g., -->
+<!-- Unreleased -->
 <!-- v2.0.0 -->
+<!-- v2.1.0 -->
 <!-- v1.1.0 -->
 <!-- v1.0.0 -->
 <!-- v0.0.1 -->
 
-[v2.1.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v2.1.0
-[v2.0.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v2.0.0
-[v1.1.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v1.1.0
+[Unreleased]: https://github.com/dileepadev/blog-dileepa-dev/branches
 [v1.0.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v1.0.0
+[v1.1.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v1.1.0
+[v2.0.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v2.0.0
+[v2.1.0]: https://github.com/dileepadev/blog-dileepa-dev/releases/tag/v2.1.0
